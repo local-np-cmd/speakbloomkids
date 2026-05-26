@@ -38,10 +38,13 @@
       background: #fdf8e7;
       padding: 8px 20px;
       border-radius: 50px;
-      font-size: 1.4rem;
+      font-size: 1.3rem;
       font-weight: bold;
       color: #2c5a2e;
       box-shadow: inset 0 -1px 0 #e6c8a3, 0 2px 6px rgba(0,0,0,0.1);
+      text-align: center;
+      flex-grow: 1;
+      margin: 0 10px;
     }
     .stats {
       display: flex;
@@ -63,24 +66,34 @@
       padding: 8px 18px;
       border-radius: 40px;
       font-weight: bold;
+      white-space: nowrap;
     }
     .main-panel {
       padding: 24px 28px 32px;
     }
-    .map-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-      gap: 12px;
+    .map-scroll {
+      overflow-x: auto;
+      white-space: nowrap;
       margin-bottom: 30px;
       background: #d9e6b3;
       padding: 20px;
       border-radius: 48px;
+      scrollbar-width: thin;
+    }
+    .map-grid {
+      display: inline-flex;
+      gap: 12px;
     }
     .day-card {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       background: #ffe3b5;
       border-radius: 28px;
       text-align: center;
-      padding: 8px 4px;
+      padding: 8px 12px;
+      min-width: 85px;
       font-weight: bold;
       cursor: pointer;
       border: 2px solid #dba03c;
@@ -203,15 +216,14 @@
     .speaker-icon:active {
       background: #ddd;
     }
-    .text-input-fallback {
-      width: 100%;
-      padding: 10px;
-      margin-top: 10px;
-      border-radius: 40px;
-      border: 2px solid #ffcf4a;
-      font-size: 1rem;
+    .instruction-highlight {
+      background: #fff0b5;
+      border-left: 6px solid #ffaa33;
+      padding: 8px 12px;
+      margin: 12px 0;
+      border-radius: 20px;
+      font-weight: bold;
     }
-    /* Certificate Modal */
     .modal {
       display: none;
       position: fixed;
@@ -230,8 +242,6 @@
       padding: 24px;
       text-align: center;
       border: 8px solid #ffcf4a;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-      font-family: 'Comic Neue', cursive;
     }
     .certificate {
       background: #fdf8e7;
@@ -241,10 +251,6 @@
     }
     .certificate h1 {
       color: #d4a017;
-      font-size: 2rem;
-    }
-    .certificate p {
-      font-size: 1.2rem;
     }
     .certificate .student-name {
       font-size: 2rem;
@@ -253,11 +259,6 @@
       display: inline-block;
       margin: 16px 0;
       padding: 0 20px;
-    }
-    .certificate button {
-      background: #2c5a2e;
-      box-shadow: none;
-      margin: 12px;
     }
     @media (max-width: 650px) {
       .main-panel { padding: 16px; }
@@ -270,23 +271,24 @@
 <body>
 <div class="app-container" id="app">
   <div class="game-header">
-    <div class="title-area">🎤 SpeakBloom Kids 🎧<br>30-Day English Adventure</div>
     <div class="stats">
       <div class="stat">⭐ <span id="starCount">0</span></div>
       <div class="stat">🪙 <span id="coinCount">0</span></div>
       <div class="stat">🔥 <span id="streakCount">0</span></div>
     </div>
+    <div class="title-area">🎤 SpeakBloom Kids 🎧<br>30-Day English Adventure</div>
     <div class="day-badge" id="currentDayLabel">Day 1</div>
   </div>
   <div class="main-panel">
-    <div class="map-grid" id="mapGrid"></div>
+    <div class="map-scroll">
+      <div class="map-grid" id="mapGrid"></div>
+    </div>
     <div class="lesson-box" id="lessonPanel">
       <div id="dynamicContent">✨ Loading... ✨</div>
     </div>
   </div>
 </div>
 
-<!-- Certificate Modal -->
 <div id="certificateModal" class="modal">
   <div class="modal-content">
     <div class="certificate" id="certificateContent">
@@ -296,7 +298,7 @@
       <p>for successfully completing the <strong>30‑Day English Speaking Course</strong><br> with SpeakBloom Kids!</p>
       <p>🌟 Amazing speaking, listening, and real‑world practice! 🌟</p>
       <p>Date: <span id="certificateDate"></span></p>
-      <input type="text" id="studentNameInput" placeholder="Enter your name" style="margin:16px auto; padding:8px; font-size:1rem; border-radius:40px; border:2px solid #ffcf4a; width:80%; text-align:center;">
+      <input type="text" id="studentNameInput" placeholder="Enter your name" style="margin:16px auto; padding:8px; border-radius:40px; border:2px solid #ffcf4a; width:80%; text-align:center;">
       <div>
         <button id="updateCertificateBtn">✏️ Update Name</button>
         <button id="printCertificateBtn">🖨️ Print / Save PDF</button>
@@ -307,7 +309,7 @@
 </div>
 
 <script>
-  // ----------------------------- 30 DAY COURSE DATA ---------------------------------
+  // ======================= 30-DAY COURSE DATA =======================
   const courseData = {};
   function addDay(day, title, vocab, sentences, realPhrase, socialMission, practiceSentences = []) {
     courseData[day] = { day, title, vocab, sentences, realPhrase, socialMission, practiceSentences };
@@ -347,7 +349,6 @@
   addDay(29, "Phone Talk", ["Call","Answer","Hear","Speak","Later","Bye"], ["Hello? This is [Name].","Can I speak to [Name], please?","I'll call you later. Bye!"], "You're breaking up. I can't hear you.", "Pretend to call a friend and say 'Hello, this is...'", ["Turn left.","Go straight."]);
   addDay(30, "Grand Finale", ["Best day","Yesterday","Fun","Friend","Love"], ["Yesterday was my best day.","I went to the park with my friend.","I love pizza!"], "Thank you for listening!", "Give a 2-minute speech to your family about your best day.", ["Hello? This is...","I'll call you later."]);
 
-  // Auto-fill practiceSentences from previous day if missing
   for (let d = 2; d <= 30; d++) {
     if (courseData[d] && (!courseData[d].practiceSentences || courseData[d].practiceSentences.length === 0)) {
       let prev = courseData[d-1];
@@ -355,7 +356,7 @@
     }
   }
 
-  // ----------------------------- GAME STATE ---------------------------------
+  // Game state
   let gameState = {
     unlockedDays: [1],
     completedDays: [],
@@ -371,9 +372,7 @@
     localStorage.setItem("speakBloomState", JSON.stringify(gameState));
     updateHeader();
     renderMap();
-    // Check for full completion after saving
     if (gameState.completedDays.length === 30 && !window.certificateShownForSession) {
-      // Only show certificate once per completion
       window.certificateShownForSession = true;
       showCertificateModal();
     }
@@ -389,10 +388,6 @@
     }
     updateHeader();
     renderMap();
-    // If already completed before, show button to reopen certificate
-    if (gameState.completedDays.length === 30) {
-      window.certificateShownForSession = false; // allow show again
-    }
   }
   function updateHeader() {
     document.getElementById("starCount").innerText = Object.values(gameState.dayStars).reduce((a,b)=>a+b,0);
@@ -401,50 +396,6 @@
     document.getElementById("currentDayLabel").innerHTML = `Day ${currentDay || 1}`;
   }
 
-  // Certificate functions
-  function showCertificateModal() {
-    const modal = document.getElementById("certificateModal");
-    const dateSpan = document.getElementById("certificateDate");
-    const today = new Date();
-    dateSpan.innerText = today.toLocaleDateString();
-    // Pre-fill name if exists in localStorage
-    const savedName = localStorage.getItem("speakBloomStudentName");
-    if (savedName) {
-      document.getElementById("studentNameInput").value = savedName;
-      document.getElementById("studentNameDisplay").innerText = savedName;
-    } else {
-      document.getElementById("studentNameDisplay").innerText = "__________";
-    }
-    modal.style.display = "flex";
-  }
-  document.getElementById("updateCertificateBtn").addEventListener("click", () => {
-    const name = document.getElementById("studentNameInput").value.trim();
-    if (name) {
-      document.getElementById("studentNameDisplay").innerText = name;
-      localStorage.setItem("speakBloomStudentName", name);
-    } else {
-      document.getElementById("studentNameDisplay").innerText = "Awesome Kid";
-    }
-  });
-  document.getElementById("printCertificateBtn").addEventListener("click", () => {
-    const certContent = document.getElementById("certificateContent").cloneNode(true);
-    // remove buttons from print
-    const btns = certContent.querySelectorAll("button");
-    btns.forEach(btn => btn.remove());
-    const printWindow = window.open('', '_blank');
-    printWindow.document.write(`
-      <html><head><title>SpeakBloom Certificate</title>
-      <style>body { font-family: 'Comic Neue', cursive; text-align: center; padding: 40px; } .certificate { border: 8px solid gold; padding: 30px; border-radius: 40px; } </style>
-      </head><body>${certContent.outerHTML}</body></html>
-    `);
-    printWindow.document.close();
-    printWindow.print();
-  });
-  document.getElementById("closeCertificateBtn").addEventListener("click", () => {
-    document.getElementById("certificateModal").style.display = "none";
-  });
-
-  // ----------------------------- MAP & DAY SELECTION -------------------------
   let currentDay = 1;
   let currentStep = "practice";
 
@@ -460,7 +411,7 @@
       const card = document.createElement("div");
       card.className = `day-card ${unlocked ? 'unlocked' : 'locked'} ${completed ? 'completed' : ''}`;
       if (unlocked) card.onclick = () => selectDay(d);
-      card.innerHTML = `<div>🗺️ Day ${d}</div><div>${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div><div style="font-size:0.75rem">${day.title}</div>`;
+      card.innerHTML = `<div>🗺️ Day ${d}</div><div>${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div><div style="font-size:0.7rem">${day.title}</div>`;
       mapDiv.appendChild(card);
     }
   }
@@ -478,7 +429,6 @@
     updateHeader();
   }
 
-  // ----------------------------- TEXT TO SPEECH -----------------------------
   function speakText(text, rate = 0.9) {
     if (!window.speechSynthesis) return;
     window.speechSynthesis.cancel();
@@ -488,16 +438,12 @@
     utterance.pitch = 1.1;
     window.speechSynthesis.speak(utterance);
   }
+  function speakInstruction(text) { speakText(text, 0.85); }
 
-  function speakInstruction(text) {
-    speakText(text, 0.85);
-  }
-
-  // ----------------------------- SPEECH RECOGNITION WITH FALLBACK ------------
   async function listenForSpeech() {
     return new Promise((resolve) => {
       if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-        const userInput = prompt("🎤 Microphone not supported. Please type the sentence you want to say:");
+        const userInput = prompt("🎤 Microphone not supported. Please type the sentence:");
         resolve(userInput || "");
         return;
       }
@@ -507,58 +453,43 @@
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
       recognition.start();
-      recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        resolve(transcript);
-      };
-      recognition.onerror = (err) => {
-        console.warn(err);
-        const fallback = prompt("Microphone error or denied. Type the sentence instead:");
-        resolve(fallback || "");
-      };
+      recognition.onresult = (event) => { resolve(event.results[0][0].transcript); };
+      recognition.onerror = () => { const fb = prompt("Microphone error. Type sentence:"); resolve(fb || ""); };
       setTimeout(() => { recognition.stop(); resolve(""); }, 10000);
     });
   }
-
   function isSimilarSpoken(spoken, expected) {
     if (!spoken) return false;
     const s = spoken.toLowerCase().replace(/[^a-z\s]/g, '');
     const e = expected.toLowerCase().replace(/[^a-z\s]/g, '');
-    if (s.includes(e) || e.includes(s)) return true;
-    const eWords = e.split(/\s+/);
-    return eWords.some(w => w.length > 2 && s.includes(w));
+    return s.includes(e) || e.includes(s) || e.split(/\s+/).some(w => w.length>2 && s.includes(w));
   }
 
-  // ----------------------------- RENDER CURRENT STEP -------------------------
   async function renderLessonView() {
     const container = document.getElementById("dynamicContent");
     const day = currentDay;
     const data = courseData[day];
-    if (!data) { container.innerHTML = "<div>Error: missing day data</div>"; return; }
+    if (!data) { container.innerHTML = "<div>Error</div>"; return; }
     const prog = gameState.dayProgress[day];
-
-    function attachSpeakers(containerElement) {
-      containerElement.querySelectorAll('.speaker-icon').forEach(el => {
-        el.removeEventListener('click', el._listener);
-        const phrase = el.getAttribute('data-phrase');
-        const newListener = () => speakText(phrase);
-        el.addEventListener('click', newListener);
-        el._listener = newListener;
+    function attachSpeakers(el) {
+      el.querySelectorAll('.speaker-icon').forEach(icon => {
+        icon.removeEventListener('click', icon._listener);
+        const phrase = icon.getAttribute('data-phrase');
+        const listener = () => speakText(phrase);
+        icon.addEventListener('click', listener);
+        icon._listener = listener;
       });
     }
 
-    // ---------- PRACTICE CHECK ----------
+    // PRACTICE CHECK
     if (currentStep === "practice" && day > 1) {
-      const phrases = data.practiceSentences.filter(p => p && p.trim().length > 0);
+      const phrases = data.practiceSentences.filter(p => p);
       if (phrases.length === 0) {
-        gameState.dayProgress[day].practiceDone = true;
-        saveState();
-        currentStep = "lesson";
-        renderLessonView();
-        return;
+        gameState.dayProgress[day].practiceDone = true; saveState(); currentStep = "lesson"; renderLessonView(); return;
       }
       container.innerHTML = `
-        <div class="step-title">📖 Practice Check (Day ${day-1} review)</div>
+        <div class="step-title">📖 Practice Check (Day ${day-1})</div>
+        <div class="instruction-highlight">🔊 Click any speaker to listen. Then click 🎤 and speak each sentence.</div>
         <div class="phrase-list" id="practiceList"></div>
         <div class="microphone-area">
           <button id="startPracticeBtn" class="speak-btn">🎤 Start Speaking Practice</button>
@@ -574,118 +505,98 @@
         listDiv.appendChild(pDiv);
       });
       attachSpeakers(container);
-      speakInstruction(`Let's review what you learned on day ${day-1}. Listen and repeat each sentence. Click the speaker to listen, then click the microphone button to say it.`);
-
+      speakInstruction(`Review day ${day-1}. Listen and repeat.`);
+      let currentIdx = 0, success = new Array(phrases.length).fill(false);
       const startBtn = document.getElementById("startPracticeBtn");
       const feedbackDiv = document.getElementById("practiceFeedback");
       const completeBtn = document.getElementById("completePracticeBtn");
-      let currentIdx = 0;
-      let success = new Array(phrases.length).fill(false);
       startBtn.onclick = async () => {
         if (currentIdx >= phrases.length) {
-          feedbackDiv.innerHTML = "✅ You repeated all phrases! Click Finish.";
+          feedbackDiv.innerHTML = "✅ All done! Click Finish.";
           if (success.every(v=>v)) completeBtn.disabled = false;
           return;
         }
         const target = phrases[currentIdx];
-        feedbackDiv.innerHTML = `🎤 Now say: "${target}" (click mic and speak)`;
+        feedbackDiv.innerHTML = `🎤 Say: "${target}" → click mic now`;
         speakInstruction(`Please say: ${target}`);
         const spoken = await listenForSpeech();
-        const ok = isSimilarSpoken(spoken, target);
-        if (ok) {
+        if (isSimilarSpoken(spoken, target)) {
           success[currentIdx] = true;
           document.getElementById(`practiceCheck-${currentIdx}`).innerHTML = "✅";
           feedbackDiv.innerHTML = `Correct! ✅ "${target}"`;
           currentIdx++;
-          startBtn.innerText = currentIdx < phrases.length ? `🎤 Next phrase (${currentIdx+1}/${phrases.length})` : "🎤 All done!";
+          startBtn.innerText = currentIdx < phrases.length ? `🎤 Next (${currentIdx+1}/${phrases.length})` : "🎤 All done!";
           if (currentIdx === phrases.length && success.every(v=>v)) completeBtn.disabled = false;
         } else {
-          feedbackDiv.innerHTML = `Not quite. Listen again: <span class="speaker-icon" data-phrase="${target}">🔊 Hear it</span> then click mic.`;
+          feedbackDiv.innerHTML = `Not quite. Listen: <span class="speaker-icon" data-phrase="${target}">🔊</span> then try again.`;
           attachSpeakers(container);
         }
       };
       completeBtn.onclick = () => {
         if (success.every(v=>v)) {
-          gameState.dayProgress[day].practiceDone = true;
-          saveState();
-          currentStep = "lesson";
-          renderLessonView();
-        } else alert("Please repeat all phrases first.");
+          gameState.dayProgress[day].practiceDone = true; saveState(); currentStep = "lesson"; renderLessonView();
+        } else alert("Please repeat all phrases.");
       };
       return;
     }
 
-    // ---------- LESSON ----------
+    // LESSON
     if (currentStep === "lesson") {
       container.innerHTML = `
         <div class="step-title">📘 Day ${day}: ${data.title}</div>
-        <div><strong>🔤 New Vocabulary (click 🔊 to listen):</strong></div>
+        <div class="instruction-highlight">🎧 Step 1: Click any 🔊 to listen. Step 2: Click the orange 🎤 button below, speak a sentence, then click "✔️ Mark Lesson Done".</div>
+        <div><strong>🔤 Vocabulary:</strong></div>
         <div class="vocab-grid" id="vocabGrid"></div>
-        <div><strong>📝 Sentence Patterns:</strong></div>
+        <div><strong>📝 Sentences:</strong></div>
         <div class="phrase-list" id="sentenceList"></div>
-        <div><strong>💬 Real-life phrase:</strong> <span id="realPhraseSpan"></span></div>
+        <div><strong>💬 Real phrase:</strong> <span id="realPhraseSpan"></span></div>
         <div class="microphone-area">
           <button id="practiceSentenceBtn" class="speak-btn">🎤 Practice Speaking a Sentence</button>
           <div id="lessonFeedback"></div>
         </div>
         <button id="completeLessonBtn" ${prog.lessonDone ? 'disabled' : ''}>✔️ Mark Lesson Done</button>
       `;
-      const vocabContainer = document.getElementById("vocabGrid");
-      data.vocab.forEach(v => {
-        const chip = document.createElement("span");
-        chip.className = "vocab-chip";
-        chip.innerHTML = `${v} <span class="speaker-icon" data-phrase="${v}">🔊</span>`;
-        vocabContainer.appendChild(chip);
-      });
-      const sentenceContainer = document.getElementById("sentenceList");
-      data.sentences.forEach(s => {
-        const sDiv = document.createElement("div");
-        sDiv.style.margin = "6px 0";
-        sDiv.innerHTML = `✨ ${s} <span class="speaker-icon" data-phrase="${s}">🔊</span>`;
-        sentenceContainer.appendChild(sDiv);
-      });
-      const realSpan = document.getElementById("realPhraseSpan");
-      realSpan.innerHTML = `“${data.realPhrase}” <span class="speaker-icon" data-phrase="${data.realPhrase}">🔊</span>`;
+      const vocabDiv = document.getElementById("vocabGrid");
+      data.vocab.forEach(v => { vocabDiv.innerHTML += `<span class="vocab-chip">${v} <span class="speaker-icon" data-phrase="${v}">🔊</span></span>`; });
+      const sentDiv = document.getElementById("sentenceList");
+      data.sentences.forEach(s => { sentDiv.innerHTML += `<div>✨ ${s} <span class="speaker-icon" data-phrase="${s}">🔊</span></div>`; });
+      document.getElementById("realPhraseSpan").innerHTML = `“${data.realPhrase}” <span class="speaker-icon" data-phrase="${data.realPhrase}">🔊</span>`;
       attachSpeakers(container);
-      speakInstruction(`Welcome to day ${day}. Let's learn new words and sentences. Click any speaker to listen, then click the orange button to practice speaking.`);
-
+      speakInstruction(`Learn day ${day}. Listen then practice speaking.`);
       const practiceBtn = document.getElementById("practiceSentenceBtn");
       const lessonFeedback = document.getElementById("lessonFeedback");
       practiceBtn.onclick = async () => {
         const randomSentence = data.sentences[Math.floor(Math.random() * data.sentences.length)];
-        lessonFeedback.innerHTML = `Say this sentence: "${randomSentence}" <span class="speaker-icon" data-phrase="${randomSentence}">🔊 Listen</span><br>Then click the microphone button again.`;
+        lessonFeedback.innerHTML = `Say: "${randomSentence}" <span class="speaker-icon" data-phrase="${randomSentence}">🔊</span><br>Click microphone and speak.`;
         attachSpeakers(container);
-        speakInstruction(`Please say: ${randomSentence}`);
+        speakInstruction(`Say: ${randomSentence}`);
         const spoken = await listenForSpeech();
         if (isSimilarSpoken(spoken, randomSentence)) {
-          lessonFeedback.innerHTML = "🌟 Great pronunciation! You can now mark lesson done.";
+          lessonFeedback.innerHTML = "🌟 Perfect! You may now click 'Mark Lesson Done'.";
           gameState.dayProgress[day].lessonDone = true;
           saveState();
           document.getElementById("completeLessonBtn").disabled = false;
         } else {
-          lessonFeedback.innerHTML = `Try again. Listen: "${randomSentence}" then click mic.`;
+          lessonFeedback.innerHTML = `Try again. Listen to "${randomSentence}" then click mic.`;
         }
       };
       document.getElementById("completeLessonBtn").onclick = () => {
         if (!prog.lessonDone) {
-          gameState.dayProgress[day].lessonDone = true;
-          saveState();
-          currentStep = "speak";
-          renderLessonView();
+          gameState.dayProgress[day].lessonDone = true; saveState(); currentStep = "speak"; renderLessonView();
         }
       };
       if (prog.lessonDone) {
-        container.innerHTML += `<div style="margin-top:12px"><button id="goToSpeak">🎙️ Go to Speaking Challenge →</button></div>`;
+        container.innerHTML += `<div><button id="goToSpeak">🎙️ Go to Speaking Challenge →</button></div>`;
         document.getElementById("goToSpeak")?.addEventListener("click",()=>{ currentStep="speak"; renderLessonView(); });
       }
       return;
     }
 
-    // ---------- SPEAKING STUDIO ----------
+    // SPEAK
     if (currentStep === "speak") {
       container.innerHTML = `
         <div class="step-title">🎙️ Speaking Studio</div>
-        <div>Your mission: say today's real-life phrase perfectly.</div>
+        <div class="instruction-highlight">🎤 Click the mic button, say the phrase below exactly, then click "⭐ Earn Speaking Star".</div>
         <div class="phrase-list">✨ “${data.realPhrase}” <span class="speaker-icon" data-phrase="${data.realPhrase}">🔊 Listen</span></div>
         <div class="microphone-area">
           <button id="speakStudioBtn" class="speak-btn">🎤 Record Yourself</button>
@@ -694,18 +605,17 @@
         </div>
       `;
       attachSpeakers(container);
-      speakInstruction(`Now it's your turn to speak. Listen to the phrase, then click the microphone and say: ${data.realPhrase}`);
+      speakInstruction(`Say: ${data.realPhrase}`);
       let starEarned = false;
       document.getElementById("speakStudioBtn").onclick = async () => {
-        speakInstruction(`Say: ${data.realPhrase}`);
+        speakInstruction(`Now say: ${data.realPhrase}`);
         const spoken = await listenForSpeech();
         if (isSimilarSpoken(spoken, data.realPhrase)) {
-          document.getElementById("speakFeedback").innerHTML = "🎉 Perfect! You've earned a star and 5 coins!";
+          document.getElementById("speakFeedback").innerHTML = "🎉 Perfect! You earned a star!";
           starEarned = true;
           document.getElementById("completeSpeakBtn").disabled = false;
         } else {
-          document.getElementById("speakFeedback").innerHTML = `Almost! Listen again: "${data.realPhrase}" then try.`;
-          speakInstruction(`Listen carefully. ${data.realPhrase}`);
+          document.getElementById("speakFeedback").innerHTML = `Almost! Listen: "${data.realPhrase}" then retry.`;
         }
       };
       document.getElementById("completeSpeakBtn").onclick = () => {
@@ -716,19 +626,19 @@
           saveState();
           currentStep = "mission";
           renderLessonView();
-        } else alert("Please record yourself speaking the phrase correctly first.");
+        } else alert("Please record yourself correctly first.");
       };
       return;
     }
 
-    // ---------- REAL-WORLD MISSION ----------
+    // MISSION
     if (currentStep === "mission") {
       container.innerHTML = `
         <div class="step-title">🤝 Real-World Mission</div>
         <div class="mission-box">${data.socialMission}</div>
         <button id="missionDoneBtn">✅ Yes! I did this mission</button>
       `;
-      speakInstruction(`Your real world mission: ${data.socialMission} Come back and click the button when you're done.`);
+      speakInstruction(`Your mission: ${data.socialMission}`);
       document.getElementById("missionDoneBtn").onclick = () => {
         if (!prog.missionDone) {
           gameState.dayProgress[day].missionDone = true;
@@ -737,12 +647,9 @@
           if (!gameState.completedDays.includes(day)) gameState.completedDays.push(day);
           if (day+1 <= 30 && !gameState.unlockedDays.includes(day+1)) gameState.unlockedDays.push(day+1);
           const today = new Date().toDateString();
-          if (gameState.lastPlayedDate !== today) {
-            gameState.streak = (gameState.streak || 0) + 1;
-            gameState.lastPlayedDate = today;
-          }
-          saveState(); // this will trigger certificate if day 30 and all completed
-          speakInstruction(`Congratulations! You completed day ${day}.`);
+          if (gameState.lastPlayedDate !== today) { gameState.streak++; gameState.lastPlayedDate = today; }
+          saveState();
+          speakInstruction(`Great! You finished day ${day}.`);
           if (day+1 <= 30 && gameState.unlockedDays.includes(day+1)) selectDay(day+1);
           else renderLessonView();
         }
@@ -752,7 +659,31 @@
     container.innerHTML = "<div>✨ All done for today! Come back tomorrow ✨</div>";
   }
 
-  // ----------------------------- INITIALISE --------------------------------
+  function showCertificateModal() {
+    const modal = document.getElementById("certificateModal");
+    document.getElementById("certificateDate").innerText = new Date().toLocaleDateString();
+    const savedName = localStorage.getItem("speakBloomStudentName");
+    if (savedName) {
+      document.getElementById("studentNameInput").value = savedName;
+      document.getElementById("studentNameDisplay").innerText = savedName;
+    }
+    modal.style.display = "flex";
+  }
+  document.getElementById("updateCertificateBtn").onclick = () => {
+    let name = document.getElementById("studentNameInput").value.trim();
+    if (!name) name = "Awesome Kid";
+    document.getElementById("studentNameDisplay").innerText = name;
+    localStorage.setItem("speakBloomStudentName", name);
+  };
+  document.getElementById("printCertificateBtn").onclick = () => {
+    const cert = document.getElementById("certificateContent").cloneNode(true);
+    cert.querySelectorAll("button").forEach(b => b.remove());
+    const win = window.open('', '_blank');
+    win.document.write(`<html><head><title>Certificate</title><style>body{font-family:sans-serif;text-align:center;padding:40px}</style></head><body>${cert.outerHTML}</body></html>`);
+    win.print();
+  };
+  document.getElementById("closeCertificateBtn").onclick = () => document.getElementById("certificateModal").style.display = "none";
+
   loadState();
   selectDay(1);
 </script>
