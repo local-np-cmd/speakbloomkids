@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>SpeakBloom Kids – 30 Day English Speaking Course</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: linear-gradient(145deg, #1e5a8a 0%, #0e3a5a 100%);
+      font-family: 'Comic Neue', 'Comic Sans MS', 'Segoe UI Emoji', cursive, sans-serif;
+      padding: 16px;
+      min-height: 100vh;
+    }
+    .app-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #fef9e8;
+      border-radius: 64px 64px 48px 48px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.3);
+      overflow: hidden;
+      border: 3px solid #ffcf4a;
+    }
+    .game-header {
+      background: #ffcf4a;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 4px solid #e6a817;
+    }
+    .title-area {
+      background: #fdf8e7;
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #2c5a2e;
+      box-shadow: inset 0 -1px 0 #e6c8a3, 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .stats {
+      display: flex;
+      gap: 20px;
+      background: white;
+      padding: 8px 20px;
+      border-radius: 60px;
+    }
+    .stat {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+    .day-badge {
+      background: #2c5a2e;
+      color: #ffeb99;
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-weight: bold;
+    }
+    .main-panel {
+      padding: 24px 28px 32px;
+    }
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+      gap: 12px;
+      margin-bottom: 30px;
+      background: #d9e6b3;
+      padding: 20px;
+      border-radius: 48px;
+    }
+    .day-card {
+      background: #ffe3b5;
+      border-radius: 28px;
+      text-align: center;
+      padding: 8px 4px;
+      font-weight: bold;
+      cursor: pointer;
+      border: 2px solid #dba03c;
+      box-shadow: 0 5px 0 #aa7a2a;
+      transition: transform 0.05s, box-shadow 0.05s;
+    }
+    .day-card:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #aa7a2a;
+    }
+    .day-card.unlocked {
+      background: #ffefb9;
+    }
+    .day-card.unlocked:hover {
+      background: #ffe2a4;
+      transform: scale(0.98);
+    }
+    .day-card.locked {
+      background: #bcac8a;
+      border-color: #7e6a48;
+      filter: grayscale(0.3);
+      cursor: not-allowed;
+      opacity: 0.6;
+      transform: none;
+    }
+    .day-card.completed {
+      background: #9fd3a7;
+      border-color: #2f6b2f;
+      box-shadow: 0 2px 0 #2f6b2f;
+    }
+    .lesson-box {
+      background: white;
+      border-radius: 48px;
+      padding: 20px 24px;
+      box-shadow: 0 8px 0 #c0c0c0;
+    }
+    .step-title {
+      background: #ffd966;
+      display: inline-block;
+      padding: 6px 20px;
+      border-radius: 32px;
+      font-size: 1.3rem;
+      margin-bottom: 16px;
+    }
+    .vocab-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 15px 0;
+    }
+    .vocab-chip {
+      background: #b5d8ff;
+      padding: 6px 16px;
+      border-radius: 40px;
+      font-weight: bold;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .phrase-list {
+      background: #eff3e8;
+      border-radius: 32px;
+      padding: 16px;
+      margin: 15px 0;
+      line-height: 1.8;
+    }
+    button {
+      background: #47b5ff;
+      border: none;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 1rem;
+      padding: 10px 20px;
+      border-radius: 60px;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #1c6ea4;
+      margin: 6px 6px 0 0;
+      transition: 0.05s linear;
+    }
+    button:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #1c6ea4;
+    }
+    .speak-btn {
+      background: #ff8c42;
+      box-shadow: 0 4px 0 #b95f1a;
+    }
+    .microphone-area, .tts-area {
+      background: #f0f0f0;
+      border-radius: 48px;
+      padding: 12px;
+      margin-top: 16px;
+    }
+    .feedback {
+      background: #f4e3c6;
+      border-radius: 28px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .mission-box {
+      background: #c8e7d5;
+      border-radius: 28px;
+      padding: 12px 20px;
+      margin-top: 20px;
+    }
+    .speaker-icon {
+      cursor: pointer;
+      background: #f0f0f0;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      font-size: 1rem;
+      margin-left: 8px;
+      transition: background 0.1s;
+    }
+    .speaker-icon:active {
+      background: #ddd;
+    }
+    .text-input-fallback {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 40px;
+      border: 2px solid #ffcf4a;
+      font-size: 1rem;
+    }
+    /* Certificate Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: #fff9ef;
+      max-width: 600px;
+      width: 90%;
+      border-radius: 48px;
+      padding: 24px;
+      text-align: center;
+      border: 8px solid #ffcf4a;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      font-family: 'Comic Neue', cursive;
+    }
+    .certificate {
+      background: #fdf8e7;
+      padding: 20px;
+      border-radius: 32px;
+      border: 2px dashed #ffaa33;
+    }
+    .certificate h1 {
+      color: #d4a017;
+      font-size: 2rem;
+    }
+    .certificate p {
+      font-size: 1.2rem;
+    }
+    .certificate .student-name {
+      font-size: 2rem;
+      font-weight: bold;
+      border-bottom: 2px solid #ffaa33;
+      display: inline-block;
+      margin: 16px 0;
+      padding: 0 20px;
+    }
+    .certificate button {
+      background: #2c5a2e;
+      box-shadow: none;
+      margin: 12px;
+    }
+    @media (max-width: 650px) {
+      .main-panel { padding: 16px; }
+      .stats { gap: 12px; padding: 4px 16px; }
+      .stat { font-size: 1rem; }
+      .title-area { font-size: 1rem; padding: 4px 12px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container" id="app">
+  <div class="game-header">
+    <div class="title-area">🎤 SpeakBloom Kids 🎧<br>30-Day English Adventure</div>
+    <div class="stats">
+      <div class="stat">⭐ <span id="starCount">0</span></div>
+      <div class="stat">🪙 <span id="coinCount">0</span></div>
+      <div class="stat">🔥 <span id="streakCount">0</span></div>
+    </div>
+    <div class="day-badge" id="currentDayLabel">Day 1</div>
+  </div>
+  <div class="main-panel">
+    <div class="map-grid" id="mapGrid"></div>
+    <div class="lesson-box" id="lessonPanel">
+      <div id="dynamicContent">✨ Loading... ✨</div>
+    </div>
+  </div>
+</div>
+
+<!-- Certificate Modal -->
+<div id="certificateModal" class="modal">
+  <div class="modal-content">
+    <div class="certificate" id="certificateContent">
+      <h1>🎓 Certificate of Completion 🎓</h1>
+      <p>This certificate proudly awards</p>
+      <div class="student-name" id="studentNameDisplay">__________</div>
+      <p>for successfully completing the <strong>30‑Day English Speaking Course</strong><br> with SpeakBloom Kids!</p>
+      <p>🌟 Amazing speaking, listening, and real‑world practice! 🌟</p>
+      <p>Date: <span id="certificateDate"></span></p>
+      <input type="text" id="studentNameInput" placeholder="Enter your name" style="margin:16px auto; padding:8px; font-size:1rem; border-radius:40px; border:2px solid #ffcf4a; width:80%; text-align:center;">
+      <div>
+        <button id="updateCertificateBtn">✏️ Update Name</button>
+        <button id="printCertificateBtn">🖨️ Print / Save PDF</button>
+        <button id="closeCertificateBtn">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ----------------------------- 30 DAY COURSE DATA ---------------------------------
+  const courseData = {};
+  function addDay(day, title, vocab, sentences, realPhrase, socialMission, practiceSentences = []) {
+    courseData[day] = { day, title, vocab, sentences, realPhrase, socialMission, practiceSentences };
+  }
+  // Week 1
+  addDay(1, "Hello & My Name", ["Hello","Hi","Good morning","Name","Nice"], ["My name is ___ .","What is your name?","Nice to meet you."], "Hi, I'm [Name]. Nice to meet you.", "Ask a friend: 'What is your name?' Then tell me their answer.", []);
+  addDay(2, "How Are You?", ["Happy","Sad","Okay","Tired","Great"], ["How are you?","I am happy.","I am tired."], "I'm feeling great today!", "Ask your mom: 'How are you?' and report back.", ["My name is ___ .","Nice to meet you."]);
+  addDay(3, "My Age", ["years old","1-10","this","my"], ["I am 7/8/9 years old.","How old are you?","I have 2 eyes."], "Guess how old I am!", "Tell a family member your age and ask theirs.", ["I am happy.","How are you?"]);
+  addDay(4, "Family Members", ["Mom","Dad","Brother","Sister","Grandma","Pet"], ["This is my mom.","I have one brother.","Do you have a sister? Yes/No"], "My mom is my best friend.", "Show a photo of your family and say 'This is my...' to a friend.", ["I am 7 years old.","How old are you?"]);
+  addDay(5, "Describing Family", ["Tall","Short","Kind","Funny","Love"], ["My dad is tall.","My sister is funny.","I love my family."], "We are a happy family.", "Describe one family member to a friend using 'tall' or 'funny'.", ["This is my mom.","I have one brother."]);
+  addDay(6, "My Toys", ["Car","Doll","Ball","Teddy bear","Robot"], ["This is my favorite toy.","My favorite toy is a car.","I like to play with my doll."], "Can I play with your robot?", "Ask a friend 'What's your favorite toy?' and say yours.", ["My dad is tall.","I love my family."]);
+  addDay(7, "Review Week 1", ["Family","Toys","Feelings"], ["My name is ___ . I am happy. My dad is tall.","I love my toys."], "Let me introduce my family!", "Introduce yourself and your family to two people.", ["My favorite toy is a car.","I like my doll."]);
+  // Week 2
+  addDay(8, "Classroom Objects", ["Desk","Chair","Book","Pencil","Eraser","Ruler"], ["I have a book.","My pencil is on the desk.","Where is my eraser? It is under the chair."], "May I borrow your ruler, please?", "Ask a classmate: 'May I borrow your pencil?'", ["My name is ___ .","I am happy."]);
+  addDay(9, "Actions in Class", ["Sit","Stand","Read","Write","Raise hand"], ["Please sit down.","I am reading a book.","Raise your hand to speak."], "Teacher, can I go to the bathroom?", "Show a friend the 'raise hand' action and say the phrase.", ["I have a book.","My pencil is on the desk."]);
+  addDay(10, "My Friends", ["Friend","Play","Together","Share","Help"], ["This is my friend, ___ .","We play together.","I share my lunch with my friend."], "Let's be friends!", "Share a snack with a friend and say 'I share my lunch with you.'", ["Please sit down.","I am reading a book."]);
+  addDay(11, "Hobbies", ["Drawing","Coloring","Running","Singing","Dancing"], ["What are you doing?","I am drawing a house.","She is singing a song."], "Look! I am dancing.", "Ask a friend: 'What are you doing?' and answer.", ["We play together.","Let's be friends!"]);
+  addDay(12, "Likes & Dislikes", ["Pizza","Ice cream","Broccoli","Spider","Math","Art"], ["I like pizza.","I don't like spiders.","Do you like ice cream? Yes, I love it!"], "Yuck! I don't like broccoli.", "Ask a family member 'Do you like broccoli?' and tell me the answer.", ["What are you doing?","I am drawing."]);
+  addDay(13, "Colors & Clothes", ["Red","Blue","Yellow","Green","Shirt","Pants","Shoes"], ["My shirt is red.","I have blue shoes.","What color is your hat? It is yellow."], "I'm wearing my favorite green pants.", "Show your shirt to a friend and say 'My shirt is ___ .'", ["I like pizza.","I don't like spiders."]);
+  addDay(14, "Review Games", ["Actions","Colors","Friends"], ["Let's play catch!","I like sliding.","We are friends."], "Simon says: jump!", "Play 'Simon Says' with a friend using 2 English commands.", ["My shirt is red.","I have blue shoes."]);
+  // Week 3
+  addDay(15, "Rooms in House", ["Bedroom","Living room","Kitchen","Bathroom","Door","Window"], ["This is my bedroom.","I sleep in my bedroom.","Where is mom? She is in the kitchen."], "Dinner is ready in the kitchen!", "Walk to your kitchen and say 'This is the kitchen' to an adult.", ["Let's play catch!","Simon says jump."]);
+  addDay(16, "Morning Routine", ["Wake up","Brush teeth","Wash face","Eat breakfast","Go to school"], ["I wake up at 7 o'clock.","First, I brush my teeth.","Then, I eat breakfast."], "Hurry up! Time for school.", "Tell a friend two things you do in the morning.", ["This is my bedroom.","She is in the kitchen."]);
+  addDay(17, "Evening Routine", ["Come home","Do homework","Play outside","Take a bath","Sleep"], ["I come home at 3 o'clock.","I do my homework.","Before bed, I take a bath."], "Good night, sleep tight!", "Say 'Good night' to a family member in English.", ["I wake up at 7.","First I brush my teeth."]);
+  addDay(18, "Food & Drink", ["Hungry","Thirsty","Water","Milk","Apple","Banana"], ["I am hungry.","Can I have some water, please?","I want an apple."], "What's for dinner? I'm so hungry!", "Ask for a glass of water in English at home.", ["I do my homework.","Good night!"]);
+  addDay(19, "At the Park", ["Swing","Slide","Sandbox","Run","Catch"], ["Let's go to the park.","I want to go on the slide.","Can you push me on the swing?"], "Catch me! I'm running fast.", "Invite a friend: 'Let's go to the park!'", ["I am hungry.","Can I have some water?"]);
+  addDay(20, "Weather", ["Sunny","Rainy","Cloudy","Hot","Cold","Umbrella"], ["Today is sunny.","It is raining outside.","Put on your jacket. It is cold."], "Do I need an umbrella today?", "Look outside and say the weather to your mom.", ["Let's go to the park.","I want to go on the slide."]);
+  addDay(21, "Review Week 3", ["Weather","Park","Routine"], ["How much is this banana?","I want two apples, please.","Thank you. Bye!"], "Shopping role-play!", "Role-play a grocery store with a sibling.", ["Today is sunny.","It is raining."]);
+  // Week 4
+  addDay(22, "Emotions", ["Excited","Bored","Scared","Angry","Surprised","Sleepy"], ["I am excited for my birthday.","Are you scared of the dark?","Why are you angry? Because he took my toy."], "Don't be scared. I am here.", "Ask a friend: 'Are you scared of anything?'", ["How much is this?","Thank you."]);
+  addDay(23, "Body & Health", ["Head","Shoulders","Knees","Toes","Hurt","Stomach"], ["My head hurts.","Touch your shoulders.","What's wrong? My stomach hurts."], "Ouch! I hurt my knee.", "Point to your head and say 'This is my head' to a friend.", ["I am excited.","Don't be scared."]);
+  addDay(24, "Yesterday & Today", ["Yesterday","Today","Watched","Played","Ate","Went"], ["Yesterday, I played with my friend.","Today, I am reading a book.","I ate pizza yesterday."], "Guess what I did yesterday!", "Tell a friend: 'Yesterday I ate...'", ["My head hurts.","Touch your shoulders."]);
+  addDay(25, "Simple Stories", ["First","Then","Next","Last","Fun","Boring"], ["First, I woke up.","Then, I ate breakfast.","Last, I went to the park. It was fun!"], "Let me tell you about my weekend.", "Tell a short story about your morning using 'First, Then, Last'.", ["Yesterday I played.","I ate pizza yesterday."]);
+  addDay(26, "Requests & Offers", ["Please","Thank you","Sorry","Excuse me","Can","Help"], ["Can you help me, please?","Could I have more juice?","Excuse me, that's my seat."], "Thank you so much! You saved me.", "Say 'Excuse me' when someone is in your way at home.", ["First I woke up.","Then I ate breakfast."]);
+  addDay(27, "Animals", ["Cat","Dog","Bird","Fish","Fast","Slow","Cute"], ["A cat is small. An elephant is big.","My dog is very cute.","Which is faster, a rabbit or a turtle?"], "Can I pet your dog? He is so cute!", "Describe a pet or animal to a friend.", ["Can you help me?","Excuse me."]);
+  addDay(28, "Directions", ["Left","Right","Straight","Turn","Stop","Go"], ["Turn left.","Go straight.","Stop at the red light."], "My house is on the right, next to the tree.", "Give a simple direction to a family member (turn left/right).", ["My dog is cute.","Which is faster?"]);
+  addDay(29, "Phone Talk", ["Call","Answer","Hear","Speak","Later","Bye"], ["Hello? This is [Name].","Can I speak to [Name], please?","I'll call you later. Bye!"], "You're breaking up. I can't hear you.", "Pretend to call a friend and say 'Hello, this is...'", ["Turn left.","Go straight."]);
+  addDay(30, "Grand Finale", ["Best day","Yesterday","Fun","Friend","Love"], ["Yesterday was my best day.","I went to the park with my friend.","I love pizza!"], "Thank you for listening!", "Give a 2-minute speech to your family about your best day.", ["Hello? This is...","I'll call you later."]);
+
+  // Auto-fill practiceSentences from previous day if missing
+  for (let d = 2; d <= 30; d++) {
+    if (courseData[d] && (!courseData[d].practiceSentences || courseData[d].practiceSentences.length === 0)) {
+      let prev = courseData[d-1];
+      if (prev && prev.sentences) courseData[d].practiceSentences = prev.sentences.slice(0, 3);
+    }
+  }
+
+  // ----------------------------- GAME STATE ---------------------------------
+  let gameState = {
+    unlockedDays: [1],
+    completedDays: [],
+    dayStars: {},
+    coins: 0,
+    streak: 0,
+    lastPlayedDate: null,
+    dayProgress: {}
+  };
+  for (let i=1;i<=30;i++) gameState.dayProgress[i] = { practiceDone: false, lessonDone: false, speakDone: false, missionDone: false };
+
+  function saveState() {
+    localStorage.setItem("speakBloomState", JSON.stringify(gameState));
+    updateHeader();
+    renderMap();
+    // Check for full completion after saving
+    if (gameState.completedDays.length === 30 && !window.certificateShownForSession) {
+      // Only show certificate once per completion
+      window.certificateShownForSession = true;
+      showCertificateModal();
+    }
+  }
+  function loadState() {
+    const saved = localStorage.getItem("speakBloomState");
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        gameState = { ...gameState, ...parsed };
+        for (let i=1;i<=30;i++) if (!gameState.dayProgress[i]) gameState.dayProgress[i] = { practiceDone: false, lessonDone: false, speakDone: false, missionDone: false };
+      } catch(e) {}
+    }
+    updateHeader();
+    renderMap();
+    // If already completed before, show button to reopen certificate
+    if (gameState.completedDays.length === 30) {
+      window.certificateShownForSession = false; // allow show again
+    }
+  }
+  function updateHeader() {
+    document.getElementById("starCount").innerText = Object.values(gameState.dayStars).reduce((a,b)=>a+b,0);
+    document.getElementById("coinCount").innerText = gameState.coins;
+    document.getElementById("streakCount").innerText = gameState.streak;
+    document.getElementById("currentDayLabel").innerHTML = `Day ${currentDay || 1}`;
+  }
+
+  // Certificate functions
+  function showCertificateModal() {
+    const modal = document.getElementById("certificateModal");
+    const dateSpan = document.getElementById("certificateDate");
+    const today = new Date();
+    dateSpan.innerText = today.toLocaleDateString();
+    // Pre-fill name if exists in localStorage
+    const savedName = localStorage.getItem("speakBloomStudentName");
+    if (savedName) {
+      document.getElementById("studentNameInput").value = savedName;
+      document.getElementById("studentNameDisplay").innerText = savedName;
+    } else {
+      document.getElementById("studentNameDisplay").innerText = "__________";
+    }
+    modal.style.display = "flex";
+  }
+  document.getElementById("updateCertificateBtn").addEventListener("click", () => {
+    const name = document.getElementById("studentNameInput").value.trim();
+    if (name) {
+      document.getElementById("studentNameDisplay").innerText = name;
+      localStorage.setItem("speakBloomStudentName", name);
+    } else {
+      document.getElementById("studentNameDisplay").innerText = "Awesome Kid";
+    }
+  });
+  document.getElementById("printCertificateBtn").addEventListener("click", () => {
+    const certContent = document.getElementById("certificateContent").cloneNode(true);
+    // remove buttons from print
+    const btns = certContent.querySelectorAll("button");
+    btns.forEach(btn => btn.remove());
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(`
+      <html><head><title>SpeakBloom Certificate</title>
+      <style>body { font-family: 'Comic Neue', cursive; text-align: center; padding: 40px; } .certificate { border: 8px solid gold; padding: 30px; border-radius: 40px; } </style>
+      </head><body>${certContent.outerHTML}</body></html>
+    `);
+    printWindow.document.close();
+    printWindow.print();
+  });
+  document.getElementById("closeCertificateBtn").addEventListener("click", () => {
+    document.getElementById("certificateModal").style.display = "none";
+  });
+
+  // ----------------------------- MAP & DAY SELECTION -------------------------
+  let currentDay = 1;
+  let currentStep = "practice";
+
+  function renderMap() {
+    const mapDiv = document.getElementById("mapGrid");
+    mapDiv.innerHTML = "";
+    for (let d=1; d<=30; d++) {
+      const day = courseData[d];
+      if (!day) continue;
+      const unlocked = gameState.unlockedDays.includes(d);
+      const completed = gameState.completedDays.includes(d);
+      const stars = gameState.dayStars[d] || 0;
+      const card = document.createElement("div");
+      card.className = `day-card ${unlocked ? 'unlocked' : 'locked'} ${completed ? 'completed' : ''}`;
+      if (unlocked) card.onclick = () => selectDay(d);
+      card.innerHTML = `<div>🗺️ Day ${d}</div><div>${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div><div style="font-size:0.75rem">${day.title}</div>`;
+      mapDiv.appendChild(card);
+    }
+  }
+
+  function selectDay(day) {
+    if (!gameState.unlockedDays.includes(day)) return;
+    currentDay = day;
+    const prog = gameState.dayProgress[day];
+    if (!prog.practiceDone && day > 1) currentStep = "practice";
+    else if (!prog.lessonDone) currentStep = "lesson";
+    else if (!prog.speakDone) currentStep = "speak";
+    else if (!prog.missionDone) currentStep = "mission";
+    else currentStep = "lesson";
+    renderLessonView();
+    updateHeader();
+  }
+
+  // ----------------------------- TEXT TO SPEECH -----------------------------
+  function speakText(text, rate = 0.9) {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    utterance.rate = rate;
+    utterance.pitch = 1.1;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function speakInstruction(text) {
+    speakText(text, 0.85);
+  }
+
+  // ----------------------------- SPEECH RECOGNITION WITH FALLBACK ------------
+  async function listenForSpeech() {
+    return new Promise((resolve) => {
+      if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+        const userInput = prompt("🎤 Microphone not supported. Please type the sentence you want to say:");
+        resolve(userInput || "");
+        return;
+      }
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.start();
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        resolve(transcript);
+      };
+      recognition.onerror = (err) => {
+        console.warn(err);
+        const fallback = prompt("Microphone error or denied. Type the sentence instead:");
+        resolve(fallback || "");
+      };
+      setTimeout(() => { recognition.stop(); resolve(""); }, 10000);
+    });
+  }
+
+  function isSimilarSpoken(spoken, expected) {
+    if (!spoken) return false;
+    const s = spoken.toLowerCase().replace(/[^a-z\s]/g, '');
+    const e = expected.toLowerCase().replace(/[^a-z\s]/g, '');
+    if (s.includes(e) || e.includes(s)) return true;
+    const eWords = e.split(/\s+/);
+    return eWords.some(w => w.length > 2 && s.includes(w));
+  }
+
+  // ----------------------------- RENDER CURRENT STEP -------------------------
+  async function renderLessonView() {
+    const container = document.getElementById("dynamicContent");
+    const day = currentDay;
+    const data = courseData[day];
+    if (!data) { container.innerHTML = "<div>Error: missing day data</div>"; return; }
+    const prog = gameState.dayProgress[day];
+
+    function attachSpeakers(containerElement) {
+      containerElement.querySelectorAll('.speaker-icon').forEach(el => {
+        el.removeEventListener('click', el._listener);
+        const phrase = el.getAttribute('data-phrase');
+        const newListener = () => speakText(phrase);
+        el.addEventListener('click', newListener);
+        el._listener = newListener;
+      });
+    }
+
+    // ---------- PRACTICE CHECK ----------
+    if (currentStep === "practice" && day > 1) {
+      const phrases = data.practiceSentences.filter(p => p && p.trim().length > 0);
+      if (phrases.length === 0) {
+        gameState.dayProgress[day].practiceDone = true;
+        saveState();
+        currentStep = "lesson";
+        renderLessonView();
+        return;
+      }
+      container.innerHTML = `
+        <div class="step-title">📖 Practice Check (Day ${day-1} review)</div>
+        <div class="phrase-list" id="practiceList"></div>
+        <div class="microphone-area">
+          <button id="startPracticeBtn" class="speak-btn">🎤 Start Speaking Practice</button>
+          <div id="practiceFeedback"></div>
+          <button id="completePracticeBtn" disabled style="background:#6c8b47">✅ Finish Practice</button>
+        </div>
+      `;
+      const listDiv = document.getElementById("practiceList");
+      phrases.forEach((p, idx) => {
+        const pDiv = document.createElement("div");
+        pDiv.style.margin = "8px 0";
+        pDiv.innerHTML = `<span>${idx+1}. "${p}"</span> <span class="speaker-icon" data-phrase="${p}">🔊</span> <span id="practiceCheck-${idx}" style="margin-left:12px">❌</span>`;
+        listDiv.appendChild(pDiv);
+      });
+      attachSpeakers(container);
+      speakInstruction(`Let's review what you learned on day ${day-1}. Listen and repeat each sentence. Click the speaker to listen, then click the microphone button to say it.`);
+
+      const startBtn = document.getElementById("startPracticeBtn");
+      const feedbackDiv = document.getElementById("practiceFeedback");
+      const completeBtn = document.getElementById("completePracticeBtn");
+      let currentIdx = 0;
+      let success = new Array(phrases.length).fill(false);
+      startBtn.onclick = async () => {
+        if (currentIdx >= phrases.length) {
+          feedbackDiv.innerHTML = "✅ You repeated all phrases! Click Finish.";
+          if (success.every(v=>v)) completeBtn.disabled = false;
+          return;
+        }
+        const target = phrases[currentIdx];
+        feedbackDiv.innerHTML = `🎤 Now say: "${target}" (click mic and speak)`;
+        speakInstruction(`Please say: ${target}`);
+        const spoken = await listenForSpeech();
+        const ok = isSimilarSpoken(spoken, target);
+        if (ok) {
+          success[currentIdx] = true;
+          document.getElementById(`practiceCheck-${currentIdx}`).innerHTML = "✅";
+          feedbackDiv.innerHTML = `Correct! ✅ "${target}"`;
+          currentIdx++;
+          startBtn.innerText = currentIdx < phrases.length ? `🎤 Next phrase (${currentIdx+1}/${phrases.length})` : "🎤 All done!";
+          if (currentIdx === phrases.length && success.every(v=>v)) completeBtn.disabled = false;
+        } else {
+          feedbackDiv.innerHTML = `Not quite. Listen again: <span class="speaker-icon" data-phrase="${target}">🔊 Hear it</span> then click mic.`;
+          attachSpeakers(container);
+        }
+      };
+      completeBtn.onclick = () => {
+        if (success.every(v=>v)) {
+          gameState.dayProgress[day].practiceDone = true;
+          saveState();
+          currentStep = "lesson";
+          renderLessonView();
+        } else alert("Please repeat all phrases first.");
+      };
+      return;
+    }
+
+    // ---------- LESSON ----------
+    if (currentStep === "lesson") {
+      container.innerHTML = `
+        <div class="step-title">📘 Day ${day}: ${data.title}</div>
+        <div><strong>🔤 New Vocabulary (click 🔊 to listen):</strong></div>
+        <div class="vocab-grid" id="vocabGrid"></div>
+        <div><strong>📝 Sentence Patterns:</strong></div>
+        <div class="phrase-list" id="sentenceList"></div>
+        <div><strong>💬 Real-life phrase:</strong> <span id="realPhraseSpan"></span></div>
+        <div class="microphone-area">
+          <button id="practiceSentenceBtn" class="speak-btn">🎤 Practice Speaking a Sentence</button>
+          <div id="lessonFeedback"></div>
+        </div>
+        <button id="completeLessonBtn" ${prog.lessonDone ? 'disabled' : ''}>✔️ Mark Lesson Done</button>
+      `;
+      const vocabContainer = document.getElementById("vocabGrid");
+      data.vocab.forEach(v => {
+        const chip = document.createElement("span");
+        chip.className = "vocab-chip";
+        chip.innerHTML = `${v} <span class="speaker-icon" data-phrase="${v}">🔊</span>`;
+        vocabContainer.appendChild(chip);
+      });
+      const sentenceContainer = document.getElementById("sentenceList");
+      data.sentences.forEach(s => {
+        const sDiv = document.createElement("div");
+        sDiv.style.margin = "6px 0";
+        sDiv.innerHTML = `✨ ${s} <span class="speaker-icon" data-phrase="${s}">🔊</span>`;
+        sentenceContainer.appendChild(sDiv);
+      });
+      const realSpan = document.getElementById("realPhraseSpan");
+      realSpan.innerHTML = `“${data.realPhrase}” <span class="speaker-icon" data-phrase="${data.realPhrase}">🔊</span>`;
+      attachSpeakers(container);
+      speakInstruction(`Welcome to day ${day}. Let's learn new words and sentences. Click any speaker to listen, then click the orange button to practice speaking.`);
+
+      const practiceBtn = document.getElementById("practiceSentenceBtn");
+      const lessonFeedback = document.getElementById("lessonFeedback");
+      practiceBtn.onclick = async () => {
+        const randomSentence = data.sentences[Math.floor(Math.random() * data.sentences.length)];
+        lessonFeedback.innerHTML = `Say this sentence: "${randomSentence}" <span class="speaker-icon" data-phrase="${randomSentence}">🔊 Listen</span><br>Then click the microphone button again.`;
+        attachSpeakers(container);
+        speakInstruction(`Please say: ${randomSentence}`);
+        const spoken = await listenForSpeech();
+        if (isSimilarSpoken(spoken, randomSentence)) {
+          lessonFeedback.innerHTML = "🌟 Great pronunciation! You can now mark lesson done.";
+          gameState.dayProgress[day].lessonDone = true;
+          saveState();
+          document.getElementById("completeLessonBtn").disabled = false;
+        } else {
+          lessonFeedback.innerHTML = `Try again. Listen: "${randomSentence}" then click mic.`;
+        }
+      };
+      document.getElementById("completeLessonBtn").onclick = () => {
+        if (!prog.lessonDone) {
+          gameState.dayProgress[day].lessonDone = true;
+          saveState();
+          currentStep = "speak";
+          renderLessonView();
+        }
+      };
+      if (prog.lessonDone) {
+        container.innerHTML += `<div style="margin-top:12px"><button id="goToSpeak">🎙️ Go to Speaking Challenge →</button></div>`;
+        document.getElementById("goToSpeak")?.addEventListener("click",()=>{ currentStep="speak"; renderLessonView(); });
+      }
+      return;
+    }
+
+    // ---------- SPEAKING STUDIO ----------
+    if (currentStep === "speak") {
+      container.innerHTML = `
+        <div class="step-title">🎙️ Speaking Studio</div>
+        <div>Your mission: say today's real-life phrase perfectly.</div>
+        <div class="phrase-list">✨ “${data.realPhrase}” <span class="speaker-icon" data-phrase="${data.realPhrase}">🔊 Listen</span></div>
+        <div class="microphone-area">
+          <button id="speakStudioBtn" class="speak-btn">🎤 Record Yourself</button>
+          <div id="speakFeedback"></div>
+          <button id="completeSpeakBtn" disabled>⭐ Earn Speaking Star</button>
+        </div>
+      `;
+      attachSpeakers(container);
+      speakInstruction(`Now it's your turn to speak. Listen to the phrase, then click the microphone and say: ${data.realPhrase}`);
+      let starEarned = false;
+      document.getElementById("speakStudioBtn").onclick = async () => {
+        speakInstruction(`Say: ${data.realPhrase}`);
+        const spoken = await listenForSpeech();
+        if (isSimilarSpoken(spoken, data.realPhrase)) {
+          document.getElementById("speakFeedback").innerHTML = "🎉 Perfect! You've earned a star and 5 coins!";
+          starEarned = true;
+          document.getElementById("completeSpeakBtn").disabled = false;
+        } else {
+          document.getElementById("speakFeedback").innerHTML = `Almost! Listen again: "${data.realPhrase}" then try.`;
+          speakInstruction(`Listen carefully. ${data.realPhrase}`);
+        }
+      };
+      document.getElementById("completeSpeakBtn").onclick = () => {
+        if (starEarned && !prog.speakDone) {
+          gameState.dayProgress[day].speakDone = true;
+          gameState.dayStars[day] = (gameState.dayStars[day] || 0) + 1;
+          gameState.coins += 5;
+          saveState();
+          currentStep = "mission";
+          renderLessonView();
+        } else alert("Please record yourself speaking the phrase correctly first.");
+      };
+      return;
+    }
+
+    // ---------- REAL-WORLD MISSION ----------
+    if (currentStep === "mission") {
+      container.innerHTML = `
+        <div class="step-title">🤝 Real-World Mission</div>
+        <div class="mission-box">${data.socialMission}</div>
+        <button id="missionDoneBtn">✅ Yes! I did this mission</button>
+      `;
+      speakInstruction(`Your real world mission: ${data.socialMission} Come back and click the button when you're done.`);
+      document.getElementById("missionDoneBtn").onclick = () => {
+        if (!prog.missionDone) {
+          gameState.dayProgress[day].missionDone = true;
+          gameState.dayStars[day] = (gameState.dayStars[day] || 0) + 1;
+          gameState.coins += 10;
+          if (!gameState.completedDays.includes(day)) gameState.completedDays.push(day);
+          if (day+1 <= 30 && !gameState.unlockedDays.includes(day+1)) gameState.unlockedDays.push(day+1);
+          const today = new Date().toDateString();
+          if (gameState.lastPlayedDate !== today) {
+            gameState.streak = (gameState.streak || 0) + 1;
+            gameState.lastPlayedDate = today;
+          }
+          saveState(); // this will trigger certificate if day 30 and all completed
+          speakInstruction(`Congratulations! You completed day ${day}.`);
+          if (day+1 <= 30 && gameState.unlockedDays.includes(day+1)) selectDay(day+1);
+          else renderLessonView();
+        }
+      };
+      return;
+    }
+    container.innerHTML = "<div>✨ All done for today! Come back tomorrow ✨</div>";
+  }
+
+  // ----------------------------- INITIALISE --------------------------------
+  loadState();
+  selectDay(1);
+</script>
+</body>
+</html>
